@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentation: Hashing, Sets, and Maps</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            overscroll-behavior: none;
+        }
+
+        /* Slide container */
+        .slide-container {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Individual slide */
+        .slide {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem;
+            background-color: #f0f4f8;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+            visibility: hidden;
+        }
+
+        /* Active slide */
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            visibility: visible;
+            z-index: 10;
+        }
+        
+        /* Slide content wrapper */
+        .slide-content {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 64rem; /* 1024px */
+            height: 100%;
+            max-height: 36rem; /* 576px */
+            overflow: auto;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Slide title */
+        .slide-title {
+            font-size: 2.25rem; /* text-4xl */
+            font-weight: 700;
+            color: #1d4ed8; /* blue-700 */
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* Slide subtitle */
+        .slide-subtitle {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 500;
+            color: #334155; /* slate-700 */
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        /* Slide bullet points */
+        .slide-list {
+            list-style-type: disc;
+            padding-left: 2rem;
+            font-size: 1.125rem; /* text-lg */
+            color: #475569; /* slate-600 */
+            space-y-3;
+        }
+        .slide-list li {
+            margin-bottom: 0.75rem;
+        }
+
+        /* Code block styling */
+        pre {
+            background-color: #1e293b; /* slate-900 */
+            color: #e2e8f0; /* slate-200 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Navigation buttons */
+        .nav-button {
+            position: fixed;
+            z-index: 20;
+            bottom: 2rem;
+            padding: 0.75rem 1.5rem;
+            background-color: #1d4ed8; /* blue-700 */
+            color: white;
+            border-radius: 9999px; /* full */
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease;
+        }
+        .nav-button:hover {
+            background-color: #1e40af; /* blue-800 */
+        }
+        .nav-button:disabled {
+            background-color: #94a3b8; /* slate-400 */
+            cursor: not-allowed;
+        }
+
+        #prevBtn {
+            left: 2rem;
+        }
+
+        #nextBtn {
+            right: 2rem;
+        }
+        
+        /* Progress bar */
+        .progress-bar-container {
+            position: fixed;
+            z-index: 20;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0.5rem;
+            background-color: #cbd5e1; /* slate-300 */
+        }
+        
+        #progressBar {
+            height: 100%;
+            background-color: #1d4ed8; /* blue-700 */
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Slide counter */
+        #slideCounter {
+            position: fixed;
+            z-index: 20;
+            bottom: 2.25rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1rem;
+            font-weight: 500;
+            color: #475569; /* slate-600 */
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container">
+        
+        <!-- Slide 1: Title -->
+        <section class="slide active">
+            <div class="slide-content text-center">
+                <h2 class="text-lg font-semibold text-blue-600">IT2503</h2>
+                <h1 class="text-5xl font-bold text-slate-800 mt-4 mb-6">HASHING, SETS, AND MAPS</h1>
+                <p class="text-2xl text-slate-600">A Web-Based Presentation</p>
+            </div>
+        </section>
+
+        <!-- Slide 2: Introduction to Hashing -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">1. Introduction to Hashing</h2>
+                <ul class="slide-list">
+                    <li><strong>Hashing:</strong> The process of converting a given key into another value (a hash value or hash code) using a hash function.</li>
+                    <li class="mt-4"><strong>Hash Table (or Hash Map):</strong> A data structure that maps keys to values using a hash function.</li>
+                    <li>It achieves fast operations (insertion, search, deletion) by calculating an index for each key.</li>
+                </ul>
+                <!-- Simple diagram -->
+                <div class="text-center mt-6 p-4 bg-slate-50 rounded-lg">
+                    <span class="text-xl font-medium p-3 bg-blue-100 rounded-lg">Key</span>
+                    <span class="text-2xl mx-4">&rarr;</span>
+                    <span class="text-xl font-medium p-3 bg-green-100 rounded-lg">Hash Function</span>
+                    <span class="text-2xl mx-4">&rarr;</span>
+                    <span class="text-xl font-medium p-3 bg-indigo-100 rounded-lg">Hash Table (Index)</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 3: Why Hash Tables? -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">2. Why Use Hash Tables?</h2>
+                <ul class="slide-list">
+                    <li><strong>Speed:</strong> Much faster on average than arrays or linked lists for search, insertion, and deletion, especially with large datasets.</li>
+                    <li><strong>Linked List Search:</strong> Slow. Must check each node sequentially (O(n)).</li>
+                    <li><strong>Array Search:</strong> Fast only if you know the index (O(1)). Searching by value is slow (O(n)).</li>
+                    <li><strong>Hash Table Search:</strong> Fast. The hash function directly calculates the index where the value is stored (Average O(1)).</li>
+                </ul>
+                 <p class="text-center mt-6 text-lg p-4 bg-amber-100 rounded-lg">
+                    <strong>Analogy:</strong> A library with a magical machine (hash function) that instantly tells you the shelf number for your book, instead of you searching the whole library.
+                </p>
+            </div>
+        </section>
+
+        <!-- Slide 4: How Hash Tables Work -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">3. How Hash Tables Work</h2>
+                <ul class="slide-list">
+                    <li><strong>Key-Value Pair:</strong> Data is stored in pairs (e.g., Key: "name", Value: "Kimmy").</li>
+                    <li><strong>Hash Function:</strong> A function that generates an integer (hash value) from the key.</li>
+                    <li><strong>Storage in Buckets:</strong> The hash value is used to calculate an index to store the data. Buckets are simply array slots.
+                        <pre class="text-sm">index = hash(key) % array_size</pre>
+                    </li>
+                    <li><strong>Retrieval:</strong> The *same* hash function is used with the key to find the index and retrieve the value.</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 5: Hash Table Operations (Java Example) -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">4. Hash Table Operations</h2>
+                <p class="slide-subtitle">Example using Java's `HashMap`</p>
+                <pre>
+// 1. Create a HashMap
+HashMap&lt;String, Integer&gt; hashTable = new HashMap&lt;&gt;();
+
+// 2. Insert (put)
+hashTable.put("apple", 10);
+hashTable.put("banana", 20);
+
+// 3. Retrieve (get)
+System.out.println(hashTable.get("apple")); // Output: 10
+
+// 4. Check (containsKey)
+boolean hasApple = hashTable.containsKey("apple"); // true
+
+// 5. Remove (remove)
+hashTable.remove("banana");
+</pre>
+            </div>
+        </section>
+        
+        <!-- Slide 6: Table Design -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">5. Hash Table Design</h2>
+                <p class="text-lg text-slate-700 mb-6 text-center">How the internal table is structured, sized, and organized.</p>
+                <h3 class="slide-subtitle text-left text-2xl mb-4">Goals:</h3>
+                <ul class="slide-list">
+                    <li>Distribute keys as evenly as possible.</li>
+                    <li>Minimize collisions (when two keys map to the same bucket).</li>
+                    <li>Use memory efficiently while maintaining performance.</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 7: Components of Table Design -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">6. Components of Table Design</h2>
+                <ul class="slide-list">
+                    <li><strong>Table Size Selection:</strong>
+                        <ul>
+                            <li>- Too small = many collisions.</li>
+                            <li>- Too large = wasted memory.</li>
+                            <li>- Using a prime number for size can reduce collisions.</li>
+                        </ul>
+                    </li>
+                    <li class="mt-4"><strong>Hash Function Selection:</strong>
+                        <ul>
+                            <li>- Must be <strong>deterministic</strong> (same key always gives same hash).</li>
+                            <li>- Must distribute keys <strong>uniformly</strong>.</li>
+                            <li>- Must be <strong>fast</strong> to compute.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 8: Bucket Structure -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">7. Table Design: Bucket Structure</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-2xl font-semibold text-slate-700 mb-3">1. Chaining</h3>
+                        <ul class="slide-list text-base">
+                            <li>Each bucket holds a pointer to a linked list (or tree).</li>
+                            <li>All key-value pairs that hash to the same index are stored in this list.</li>
+                            <li>Handles a high number of collisions gracefully.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold text-slate-700 mb-3">2. Open Addressing</h3>
+                        <ul class="slide-list text-base">
+                            <li>Each bucket holds only one entry.</li>
+                            <li>If a collision occurs, the table "probes" for the next empty bucket.</li>
+                            <li>Probing types:
+                                <ul>
+                                    <li>- Linear Probing (check next slot)</li>
+                                    <li>- Quadratic Probing (check slots in quadratic steps)</li>
+                                    <li>- Double Hashing (use a second hash function)</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 9: Load Factor -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">8. Table Design: Load Factor</h2>
+                <p class="text-lg text-slate-700 text-center mb-4">The load factor measures how "full" a hash table is.</p>
+                <pre class="text-center text-base">Load Factor = (Number of Stored Elements) / (Number of Buckets)</pre>
+                <ul class="slide-list mt-6">
+                    <li><strong>Low Load Factor:</strong> Table is mostly empty. Wastes space, but few collisions.</li>
+                    <li><strong>High Load Factor:</strong> Table is crowded. More collisions, performance degrades.</li>
+                    <li><strong>Rehashing:</strong> When the load factor exceeds a threshold (e.g., 0.75), a new, larger table is created, and all keys are re-inserted.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Slide 10: Collisions -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">9. What is a Collision?</h2>
+                <p class="text-xl text-slate-700 text-center mb-6">A collision occurs when two different keys are processed by the hash function and produce the <strong>same index</strong> (bucket).</p>
+                <!-- Simple diagram -->
+                <div class="p-6 bg-red-50 rounded-lg text-center">
+                    <div class="flex justify-center items-center space-x-4">
+                        <span class="text-xl font-medium p-3 bg-blue-100 rounded-lg">Key = 10</span>
+                        <span class="text-xl font-medium p-3 bg-blue-100 rounded-lg">Key = 15</span>
+                    </div>
+                    <div class="my-4 text-3xl font-bold">&darr;</div>
+                    <span class="text-xl font-medium p-3 bg-green-100 rounded-lg">Hash Function (key % 5)</span>
+                    <div class="my-4 text-3xl font-bold">&darr;</div>
+                    <div class="flex justify-center items-center space-x-4">
+                        <span class="text-xl font-medium p-3 bg-indigo-100 rounded-lg">hash(10) = 0</span>
+                        <span class="text-xl font-medium p-3 bg-indigo-100 rounded-lg">hash(15) = 0</span>
+                    </div>
+                    <p class="mt-6 text-2xl font-bold text-red-700">COLLISION! Both keys want to go to Index 0.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 11: Collision Handling: Chaining -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">10. Collision Handling: Chaining</h2>
+                <ul class="slide-list">
+                    <li>The most common collision handling technique.</li>
+                    <li>Each bucket in the hash table stores a pointer to a secondary data structure (usually a linked list).</li>
+                    <li>When a collision occurs, the new key-value pair is simply added to the list at that bucket.</li>
+                    <li><strong>Process:</strong>
+                        <ol class="list-decimal pl-8 mt-2">
+                            <li>Compute the hash index: `h(k) = k % m`.</li>
+                            <li>Go to bucket `h(k)`.</li>
+                            <li>Append the new (key, value) pair to the linked list at that bucket.</li>
+                        </ol>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 12: Collision Handling: Open Addressing -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">11. Collision Handling: Open Addressing</h2>
+                <ul class="slide-list">
+                    <li>All key-value pairs are stored in the hash table itself (no linked lists).</li>
+                    <li>When a collision occurs, the algorithm searches for the <strong>next available slot</strong> using a probing sequence.</li>
+                    <li>The table size must be greater than the number of keys.</li>
+                    <li><strong>Types of Probing:</strong>
+                        <ul class="list-disc pl-8 mt-2">
+                            <li><strong>Linear Probing:</strong> Check the next slot sequentially (e.g., index + 1, index + 2, ...).</li>
+                            <li><strong>Quadratic Probing:</strong> Check slots using quadratic steps (e.g., index + 1², index + 2², ...).</li>
+                            <li><strong>Double Hashing:</strong> Use a second hash function to determine the step size.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 13: Set Data Structure -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">12. Set Data Structure</h2>
+                <ul class="slide-list">
+                    <li>A data structure that stores a collection of <strong>unique</strong> elements.</li>
+                    <li>It does not allow duplicate elements. If you try to add a duplicate, the set simply ignores it.</li>
+                    <li>Used to store and manipulate a group of unique objects efficiently.</li>
+                    <li class="mt-4"><strong>Main Operations:</strong> Add, Remove, Contains (check for membership).</li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 14: Types of Sets -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">13. Types of Set Implementations</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-2xl font-semibold text-slate-700 mb-3">1. Unordered Set (`HashSet`)</h3>
+                        <ul class="slide-list text-base">
+                            <li>Implemented using a <strong>hash table</strong>.</li>
+                            <li>Elements are stored based on their hash codes.</li>
+                            <li><strong>Does not guarantee any order.</strong></li>
+                            <li>Very fast average-case time for add, remove, and contains (O(1)).</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold text-slate-700 mb-3">2. Ordered Set (`TreeSet`)</h3>
+                        <ul class="slide-list text-base">
+                            <li>Implemented using a <strong>balanced Binary Search Tree (BST)</strong>.</li>
+                            <li>Elements are stored in sorted order (e.g., ascending, alphabetical).</li>
+                            <li>Operations (add, remove, contains) are slightly slower but still efficient (O(log n)).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Slide 15: HashSet Example -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">14. Set Example: `HashSet`</h2>
+                <p class="slide-subtitle">Stores unique elements in no particular order.</p>
+                <pre>
+import java.util.HashSet;
+
+public class HashSetExample {
+    public static void main(String[] args) {
+        HashSet&lt;String&gt; fruits = new HashSet&lt;&gt;();
+        
+        fruits.add("Apple");
+        fruits.add("Banana");
+        fruits.add("Apple"); // Duplicate, ignored
+        
+        System.out.println(fruits);
+    }
+}
+</pre>
+                <p class="text-center font-medium text-lg mt-4">Possible Output (Order not guaranteed):</p>
+                <pre class="text-center">[Banana, Apple]</pre>
+            </div>
+        </section>
+        
+        <!-- Slide 16: TreeSet Example -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">15. Set Example: `TreeSet`</h2>
+                <p class="slide-subtitle">Stores unique elements in ascending/sorted order.</p>
+                <pre>
+import java.util.TreeSet;
+
+public class TreeSetExample {
+    public static void main(String[] args) {
+        TreeSet&lt;Integer&gt; numbers = new TreeSet&lt;&gt;();
+        
+        numbers.add(50);
+        numbers.add(10);
+        numbers.add(30);
+        
+        System.out.println(numbers);
+    }
+}
+</pre>
+                <p class="text-center font-medium text-lg mt-4">Output (Always sorted):</p>
+                <pre class="text-center">[10, 30, 50]</pre>
+            </div>
+        </section>
+        
+        <!-- Slide 17: Map Data Structure -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">16. Map Data Structure</h2>
+                <ul class="slide-list">
+                    <li>A fundamental data structure that stores information as <strong>key-value pairs</strong>.</li>
+                    <li>Each <strong>key must be unique</strong> and maps to exactly one value.</li>
+                    <li>Ideal for situations where fast lookups, insertions, and updates by key are needed.</li>
+                    <li><strong>Key Features:</strong>
+                        <ul class="list-disc pl-8 mt-2">
+                            <li>Key-Value Pairing</li>
+                            <li>Fast Access (by key)</li>
+                            <li>Dynamic Size</li>
+                            <li>Uniqueness of Keys</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </section>
+        
+        <!-- Slide 18: HashMap Example -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">17. Map Example: `HashMap`</h2>
+                <p class="slide-subtitle">Stores key-value pairs in no particular order.</p>
+                <pre>
+import java.util.Map;
+import java.util.HashMap;
+
+public class HashMapExample {
+    public static void main(String[] args) {
+        Map&lt;String, String&gt; map = new HashMap&lt;&gt;();
+        
+        map.put("name", "Kimmy");
+        map.put("course", "BSIT");
+        
+        System.out.println(map.get("name")); // Output: Kimmy
+        System.out.println(map); 
+    }
+}
+</pre>
+                <p class="text-center font-medium text-lg mt-4">Possible Map Output (Order not guaranteed):</p>
+                <pre class="text-center">{course=BSIT, name=Kimmy}</pre>
+            </div>
+        </section>
+        
+        <!-- Slide 19: TreeMap Example -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">18. Map Example: `TreeMap`</h2>
+                <p class="slide-subtitle">Stores key-value pairs sorted by key.</p>
+                <pre>
+import java.util.Map;
+import java.util.TreeMap;
+
+public class TreeMapExample {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; treeMap = new TreeMap&lt;&gt;();
+        
+        treeMap.put("banana", 20);
+        treeMap.put("apple", 10);
+        treeMap.put("grape", 30);
+        
+        System.out.println(treeMap);
+    }
+}
+</pre>
+                <p class="text-center font-medium text-lg mt-4">Output (Always sorted by key):</p>
+                <pre class="text-center">{apple=10, banana=20, grape=30}</pre>
+            </div>
+        </section>
+        
+        <!-- Slide 20: LinkedHashMap Example -->
+        <section class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">19. Map Example: `LinkedHashMap`</h2>
+                <p class="slide-subtitle">Stores key-value pairs in <strong>insertion order</strong>.</p>
+                <pre>
+import java.util.Map;
+import java.util.LinkedHashMap;
+
+public class LinkedHashMapExample {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; linkedMap = new LinkedHashMap&lt;&gt;();
+        
+        linkedMap.put("banana", 20);
+        linkedMap.put("apple", 10);
+        linkedMap.put("grape", 30);
+        
+        System.out.println(linkedMap);
+    }
+}
+</pre>
+                <p class="text-center font-medium text-lg mt-4">Output (Preserves insertion order):</p>
+                <pre class="text-center">{banana=20, apple=10, grape=30}</pre>
+            </div>
+        </section>
+
+        <!-- Slide 21: End -->
+        <section class="slide">
+            <div class="slide-content text-center">
+                <h1 class="text-5xl font-bold text-slate-800 mb-6">End of Presentation</h1>
+                <p class="text-2xl text-slate-600">Thank you!</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Navigation -->
+    <button id="prevBtn" class="nav-button" onclick="changeSlide(-1)">Prev</button>
+    <button id="nextBtn" class="nav-button" onclick="changeSlide(1)">Next</button>
+
+    <!-- Slide Counter -->
+    <div id="slideCounter">1 / 21</div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-container">
+        <div id="progressBar"></div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+
+        function showSlide(n) {
+            // Remove active class from current slide
+            slides[currentSlide].classList.remove('active');
+            
+            // Set new slide index
+            currentSlide = n;
+            
+            // Add active class to new slide
+            slides[currentSlide].classList.add('active');
+            
+            // Update UI
+            updateControls();
+            updateProgressBar();
+            updateCounter();
+        }
+
+        function changeSlide(n) {
+            let newSlide = currentSlide + n;
+            if (newSlide >= 0 && newSlide < totalSlides) {
+                showSlide(newSlide);
+            }
+        }
+        
+        function updateControls() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+        }
+        
+        function updateCounter() {
+            slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+
+        // Initial setup
+        showSlide(0);
+    </script>
+
+</body>
+</html>
